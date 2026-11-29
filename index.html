@@ -740,8 +740,8 @@ document.getElementById('nameForm').addEventListener('submit',e=>{
 });
 
 /* ============ LEADERBOARD (Supabase) ============ */
-const SB_URL = '__SB_URL__';
-const SB_KEY = '__SB_KEY__';
+const SB_URL = 'https://xktpdpjteuexsstrdvix.supabase.co';
+const SB_KEY = 'sb_publishable_NJew2BBtPYnY22U9NReiCg_lDGda4KS';
 const LB_ON = !SB_URL.startsWith('__');
 const uid = ()=> (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==='x'?r:(r&3|8)).toString(16);}));
 if(!S.pid){ S.pid=uid(); S.psec=uid()+uid(); save(); }
