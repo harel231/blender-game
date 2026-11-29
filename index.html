@@ -478,11 +478,19 @@ const UPGRADES = [
 ];
 // automatic building upgrades (×2 each)
 BUILDINGS.forEach((b,bi)=>{
-  [[1,10,'משודרג'],[10,100,'מובחר'],[25,1000,'אגדי'],[50,50000,'אלוהי']].forEach(([n,m,lbl],k)=>{
+  // order matters: ids are `${b.id}_${index}` and are saved in players' progress. Only append, never reorder.
+  [[1,10,'משודרג'],[10,100,'מובחר'],[25,1000,'אגדי'],[50,50000,'אלוהי'],[5,50,'מחוזק'],[100,5e6,'מיתולוגי'],[150,5e8,'קוסמי'],[200,5e10,'אינסופי']].forEach(([n,m,lbl],k)=>{
     UPGRADES.push({id:`${b.id}_${k}`, ic:b.ic, name:`${b.name} ${lbl}`, ds:`${b.name} טוחן ×2`, cost:b.base*m, type:'bld', b:b.id, v:2,
                    req:s=>(s.owned[b.id]||0)>=n});
   });
 });
+// global shakes: each one boosts ALL grinding
+const SHAKES=[['🍓','שייק תותים'],['🍌','שייק בננה'],['🍫','שייק שוקולד'],['🥭','שייק מנגו'],['🍉','שייק אבטיח'],['🥥','שייק קוקוס'],
+ ['🍍','שייק אננס'],['🫐','שייק אוכמניות'],['🍑','שייק אפרסקים'],['🥝','שייק קיווי'],['🍒','שייק דובדבנים'],['🍋','לימונענע קפוא'],
+ ['☕','אייס קפה פלוגתי'],['🥜','שייק חמאת בוטנים'],['🍯','שייק תמרים ודבש'],['🍦','מילקשייק וניל'],['🥤','שייק מנת קרב'],['🧃','שייק שוקו בשקית'],
+ ['🍪','שייק עוגיות'],['🌶️','שייק חריף מהשטח'],['🧪','שייק ניסיוני'],['💎','שייק יהלומים'],['🌠','שייק אבק כוכבים'],['♾️','השייק האינסופי']];
+SHAKES.forEach(([ic,nm],i)=>{ const cost=Math.round(1e6*Math.pow(10,i*0.5)), v=Math.round((0.1+0.02*i)*100)/100;
+  UPGRADES.push({id:'shk'+i, ic, name:nm, ds:`כל הטחינות +${Math.round(v*100)}%`, cost, type:'glob', v, req:s=>s.total>=cost/5}); });
 const ACH = [
   [1,'טחינה ראשונה','מישהו היה צריך להיות הראשון'],
   [10,'עשר טחינות','זה כבר הרגל'],[100,'מאה טחינות','הפלוגה מתחילה לחשוד'],
@@ -507,7 +515,8 @@ let buffs = []; // {name, until, prod, click}
 const has = id=>S.ups.includes(id);
 function bldMult(id){ let m=1; UPGRADES.forEach(u=>{ if(u.type==='bld'&&u.b===id&&has(u.id)) m*=u.v; }); return m; }
 function achMult(){ let f=0; UPGRADES.forEach(u=>{ if(u.type==='ach'&&has(u.id)) f+=u.v; }); return 1+f*S.ach.length; }
-function baseCps(){ return BUILDINGS.reduce((a,b)=>a+(S.owned[b.id]||0)*b.cps*bldMult(b.id),0)*achMult(); }
+function globMult(){ let f=0; UPGRADES.forEach(u=>{ if(u.type==='glob'&&has(u.id)) f+=u.v; }); return 1+f; }
+function baseCps(){ return BUILDINGS.reduce((a,b)=>a+(S.owned[b.id]||0)*b.cps*bldMult(b.id),0)*achMult()*globMult(); }
 function prodMult(){ return buffs.reduce((m,b)=>m*(b.prod||1),1); }
 function cps(){ return baseCps()*prodMult(); }
 function cpc(){
@@ -816,7 +825,7 @@ function goldTick(now){
 gold.addEventListener('click',e=>{
   initAudio(); gold.style.display='none'; S.goldClicks++; dingSound();
   const roll=Math.random(), now=Date.now();
-  if(roll<.45){ buffs.push({name:'🔥 טירוף טחינה ×7',until:now+30000,prod:7}); toast('🔥 טירוף טחינה!','כל הטחינות ×7 למשך 30 שניות'); }
+  if(roll<.45){ buffs.push({name:'🔥 טירוף טחינה ×7',until:now+77000,prod:7}); toast('🔥 טירוף טחינה!','כל הטחינות ×7 למשך 77 שניות'); }
   else if(roll<.7){ buffs.push({name:'👆 קליק מטורף ×10',until:now+13000,click:10}); toast('👆 קליק מטורף!','כל קליק ×10 למשך 13 שניות'); }
   else { const g=Math.max(77, Math.min(S.bank*.15, baseCps()*900)+13); S.bank+=g; S.total+=g; toast('💰 שלל!',`+${fmt(g)} טחינות`); plus(e.clientX,e.clientY,'+'+fmt(g)); }
   render();
