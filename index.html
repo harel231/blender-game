@@ -185,6 +185,48 @@
   .upg .up{font-size:13px;color:#9fe07a;font-weight:600;white-space:nowrap}
   .upg.cant .up{color:#ff8a7a}
 
+  /* rank + tweezers counter */
+  .statrow{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:4px;font-size:14px}
+  .twc{display:inline-flex;align-items:center;gap:4px;background:rgba(0,0,0,.35);border:1px solid #6b5420;border-radius:20px;padding:2px 10px;color:#fff}
+  .twc svg{width:18px;height:18px}
+  .twc b{color:var(--gold);font-variant-numeric:tabular-nums}
+  .rank{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+  .rank b{color:#fff}
+  .rbar{width:80px;height:6px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
+  .rbar i{display:block;height:100%;background:linear-gradient(90deg,#9fe07a,var(--gold))}
+  /* floating tweezers */
+  .floattw{position:fixed;z-index:42;width:66px;height:66px;cursor:pointer;touch-action:none;
+           filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 18px #7fdcff)}
+  .floattw.gold{filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 22px #ffcc33)}
+  .floattw svg{width:100%;height:100%;animation:twwig .6s ease-in-out infinite}
+  @keyframes twwig{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+  .twplus{position:fixed;z-index:43;pointer-events:none;font-family:"Secular One",sans-serif;font-size:28px;color:#bff4ff;
+          text-shadow:0 2px 0 #000,0 0 12px #39c6ff}
+  /* shop tabs + blender shop */
+  .tabs{display:flex;gap:6px;padding:0 12px 6px}
+  .tab{flex:1;font:inherit;font-weight:700;font-size:14px;padding:7px 6px;border-radius:10px;border:2px solid #5a4719;background:#2a220d;color:var(--muted);cursor:pointer}
+  .tab.on{background:linear-gradient(180deg,#5a4719,#3a2f13);color:#fff;border-color:var(--gold)}
+  .tab .badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#39c6ff;color:#002;font-size:11px;margin-inline-start:4px}
+  .pane{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+  .pane[hidden]{display:none}
+  .bshop{overflow-y:auto;flex:1;padding:4px 12px 16px}
+  .bshop h4{margin:12px 2px 6px;color:var(--gold);font-size:15px;display:flex;justify-content:space-between;align-items:center}
+  .bshop h4 small{color:var(--muted);font-weight:400;font-size:12px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+  .item{background:#2a220d;border:2px solid #5a4719;border-radius:12px;padding:8px 6px;text-align:center;cursor:pointer;display:flex;flex-direction:column;gap:5px;align-items:center}
+  .item.eq{border-color:#9fe07a;box-shadow:0 0 12px rgba(159,224,122,.35)}
+  .item .sw{width:46px;height:60px}
+  .item .nm{font-size:12px;font-weight:700;line-height:1.2}
+  .item .tt{font-family:"Secular One",sans-serif;font-size:17px;color:#fffbe8;text-shadow:0 0 8px #ffb000;min-height:44px;display:flex;align-items:center;line-height:1.1}
+  .item .pr{font-size:12px;font-weight:700;color:#bff4ff;display:inline-flex;gap:3px;align-items:center}
+  .item .pr svg{width:14px;height:14px}
+  .item.cant .pr{color:#ff8a7a}
+  .item .st{font-size:11px;color:#9fe07a}
+  .soon{background:rgba(255,255,255,.04);border:2px dashed #5a4719;border-radius:12px;padding:14px;color:var(--muted);font-size:13px;text-align:center}
+  .togglerow{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin:8px 2px 0}
+  .togglerow input{width:18px;height:18px;accent-color:#9fe07a}
+  .stats{font-size:12px;color:var(--muted);padding:0 16px 4px}
+
   @media (max-width:820px){
         .app{grid-template-columns:1fr;grid-template-rows:58% 42%;height:100%}
     .shop{border-right:none;border-top:4px solid #6b5420}
@@ -208,6 +250,8 @@
     .toasts{left:8px;right:8px;bottom:auto;top:8px}
     .toast{min-width:0}
     #golden{width:70px;height:54px}
+    .floattw{width:58px;height:58px}
+    .statrow{font-size:12px;gap:6px}
   }
 </style>
 </head>
@@ -218,6 +262,8 @@
       <h1>🌀 בלנדר הפלוגה 🌀</h1>
       <div class="count"><span id="bank">0</span> <small>טחינות</small></div>
       <div class="cps">לשנייה: <b id="cps">0</b> · בקליק: <b id="cpc">1</b></div>
+      <div class="statrow"><span class="twc" id="twc" title="פינצטות — המטבע של חנות הבלנדרים"><span id="twIco"></span><b id="twCount">0</b> פינצטות</span>
+        <span class="rank">דרגה: <b id="rankName">טוראי</b><span class="rbar"><i id="rankBar"></i></span></span></div>
       <div class="myrank" id="myrank"></div>
       <div class="buffs" id="buffs"></div>
     </header>
@@ -269,7 +315,7 @@
             <circle cx="150" cy="300" r="8" fill="#777"/>
           </g>
           <!-- glass jar -->
-          <path d="M48 62 L252 62 L218 312 L82 312 Z" fill="url(#glass)" stroke="#f3fbff" stroke-opacity=".7" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M48 62 L252 62 L218 312 L82 312 Z" id="jarGlass" fill="url(#glass)" stroke="#f3fbff" stroke-opacity=".7" stroke-width="5" stroke-linejoin="round"/>
           <path d="M70 80 L92 290" stroke="#fff" stroke-opacity=".55" stroke-width="7" stroke-linecap="round"/>
           <path d="M88 80 L100 200" stroke="#fff" stroke-opacity=".3" stroke-width="3" stroke-linecap="round"/>
           <g stroke="#fff" stroke-opacity=".45" stroke-width="2">
@@ -277,11 +323,11 @@
             <line x1="211" y1="190" x2="227" y2="190"/><line x1="205" y1="230" x2="221" y2="230"/>
           </g>
           <!-- lid (open look: slightly floating) -->
-          <rect x="40" y="40" width="220" height="22" rx="8" fill="#262626" stroke="#555" stroke-width="2"/>
-          <rect x="125" y="22" width="50" height="22" rx="6" fill="#333" stroke="#555" stroke-width="2"/>
+          <rect id="lid1" x="40" y="40" width="220" height="22" rx="8" fill="#262626" stroke="#555" stroke-width="2"/>
+          <rect id="lid2" x="125" y="22" width="50" height="22" rx="6" fill="#333" stroke="#555" stroke-width="2"/>
           <!-- base -->
           <path d="M72 312 L228 312 L252 440 Q252 452 240 452 L60 452 Q48 452 48 440 Z" fill="url(#base)" stroke="#000" stroke-width="2"/>
-          <rect x="72" y="312" width="156" height="14" fill="#555"/>
+          <rect id="rim" x="72" y="312" width="156" height="14" fill="#555"/>
           <circle cx="150" cy="390" r="30" fill="#151515" stroke="#888" stroke-width="3"/>
           <circle cx="150" cy="390" r="22" fill="#2b2b2b"/>
           <rect id="knob" x="147" y="368" width="6" height="18" rx="3" fill="#ffc83d" style="transform-origin:150px 390px;transform-box:view-box;transition:transform .2s"/>
@@ -299,10 +345,20 @@
       <button id="muteBtn" title="השתק">🔊</button>
       <button id="resetBtn" title="איפוס משחק">♻️ איפוס</button>
     </span></h2>
-    <div class="sectionlbl">שדרוגים</div>
-    <div class="upgrades" id="upgrades"></div>
-    <div class="sectionlbl">מכונות טחינה</div>
-    <div class="buildings" id="buildings"></div>
+    <div class="tabs">
+      <button class="tab on" id="tabGrind" type="button">🏭 טחינה</button>
+      <button class="tab" id="tabShop" type="button">🛍️ חנות בלנדרים<span class="badge" id="twBadge">0</span></button>
+    </div>
+    <div class="pane" id="paneGrind">
+      <div class="stats" id="stats"></div>
+      <div class="sectionlbl">שדרוגים</div>
+      <div class="upgrades" id="upgrades"></div>
+      <div class="sectionlbl">מכונות טחינה</div>
+      <div class="buildings" id="buildings"></div>
+    </div>
+    <div class="pane" id="paneShop" hidden>
+      <div class="bshop" id="bshop"></div>
+    </div>
   </aside>
 </div>
 
@@ -336,7 +392,7 @@
   </div>
 </div>
 <div class="flash" id="flash"></div>
-<div id="ground"><div class="big">נטחן!</div></div>
+<div id="ground"><div class="big" id="bigWord">נטחן!</div></div>
 <div id="tip"></div>
 <div class="toasts" id="toasts"></div>
 <svg id="golden" viewBox="0 0 90 70" title="כומתה זהובה!">
@@ -373,6 +429,10 @@ const BUILDINGS = [
   {id:'bh',    ic:'🕳️', name:'חור שחור בבלנדר',    ds:'הכל נשאב פנימה',                  base:3.3e8,     cps:44000},
   {id:'god',   ic:'🌀', name:'אל הבלנדרים',        ds:'הבלנדר טוחן את עצמו',             base:5.1e9,     cps:260000},
   {id:'tweez', ic:TWEEZ, name:'הפינצטה האלוהית',   ds:'שולפת אותם אחד-אחד בדיוק כירורגי', base:7.5e10,    cps:1600000},
+  {id:'sonic', ic:'🔊', name:'בלנדר על-קולי',       ds:'טוחן מהר יותר ממהירות הקול',      base:1e12,      cps:1e7},
+  {id:'star',  ic:'⭐', name:'כוכב בלנדר',          ds:'שמש שלמה שמסתובבת על להבים',      base:1.4e13,    cps:6.5e7},
+  {id:'dim',   ic:'🌌', name:'מימד הטחינה',         ds:'יקום מקביל שכולו בלנדר',           base:1.7e14,    cps:4.3e8},
+  {id:'time',  ic:'⏳', name:'מכונת זמן לטחינה',    ds:'טוחנת אותם גם אתמול וגם מחר',       base:2.1e15,    cps:2.9e9},
 ];
 const UPGRADES = [
   {id:'steel', ic:'🔪', name:'להבי פלדה',     ds:'טחינה בקליק ×2',                       cost:100,    type:'click', v:2, req:s=>s.total>=40},
@@ -382,6 +442,15 @@ const UPGRADES = [
   {id:'echo',  ic:'📣', name:'הד טחינה',      ds:'כל קליק מקבל גם 2% מהטחינות לשנייה',  cost:50000,  type:'ccps',  v:0.02, req:s=>s.total>=20000},
   {id:'echo2', ic:'🔊', name:'הד טחינה רועם', ds:'עוד 3% מהטחינות לשנייה לכל קליק',     cost:5e6,    type:'ccps',  v:0.03, req:s=>s.total>=2e6},
   {id:'luck',  ic:'🍀', name:'כומתות מזל',    ds:'כומתות זהובות מופיעות פי 2 יותר',      cost:77777,  type:'luck',  v:2, req:s=>s.goldClicks>=1},
+  {id:'plasma',ic:'⚡', name:'להב פלזמה',     ds:'טחינה בקליק ×2',                       cost:1e7,    type:'click', v:2, req:s=>s.total>=5e6},
+  {id:'anti',  ic:'🌑', name:'להב אנטי-חומר', ds:'טחינה בקליק ×2',                       cost:1e9,    type:'click', v:2, req:s=>s.total>=5e8},
+  {id:'quark', ic:'🔬', name:'להב קווארקים',  ds:'טחינה בקליק ×2',                       cost:1e11,   type:'click', v:2, req:s=>s.total>=5e10},
+  {id:'echo3', ic:'📯', name:'הד טחינה מחריש',ds:'עוד 5% מהטחינות לשנייה לכל קליק',     cost:5e9,    type:'ccps',  v:0.05, req:s=>s.total>=2e9},
+  {id:'vet1',  ic:'🎖️', name:'ניסיון קרבי',   ds:'כל הישג מוסיף 1% לטחינות לשנייה',      cost:1e6,    type:'ach',   v:0.01, req:s=>s.ach.length>=8},
+  {id:'vet2',  ic:'🏅', name:'ותק בשירות',    ds:'כל הישג מוסיף עוד 2% לטחינות לשנייה',  cost:1e9,    type:'ach',   v:0.02, req:s=>s.ach.length>=15},
+  {id:'vet3',  ic:'🎗️', name:'עיטור הבלנדר',  ds:'כל הישג מוסיף עוד 3% לטחינות לשנייה',  cost:1e12,   type:'ach',   v:0.03, req:s=>s.ach.length>=24},
+  {id:'twlure',ic:'🧲', name:'מגנט פינצטות',  ds:'פינצטות מרחפות מופיעות יותר מהר',      cost:50000,  type:'twlure',v:1.5, req:s=>(s.twAll||0)>=3},
+  {id:'twlure2',ic:'🧲',name:'מגנט פינצטות על',ds:'פינצטות מופיעות עוד יותר מהר',       cost:5e7,    type:'twlure',v:1.5, req:s=>(s.twAll||0)>=25},
 ];
 // automatic building upgrades (×2 each)
 BUILDINGS.forEach((b,bi)=>{
@@ -396,21 +465,25 @@ const ACH = [
   [1000,'אלף טחינות','בלנדר מנוסה'],[10000,'עשרת אלפים','שייק פלוגתי'],
   [1e5,'מאה אלף','מישהו להתקשר לרס"ר'],[1e6,'מיליון טחינות!','מיליונר הבלנדרים'],
   [1e8,'מאה מיליון','הבלנדר נכנס להיסטוריה'],[1e9,'מיליארד','אין יותר מה לטחון... או שיש?'],
-  [1e12,'טריליון','הגלקסיה כולה שייק'],[1e14,'מאה טריליון','הפינצטה לא משאירה כלום'],
+  [1e12,'טריליון','הגלקסיה כולה שייק'],[1e14,'מאה טריליון','הפינצטה לא משאירה כלום'],[1e16,'עשר קוודריליון','אין מספרים כאלה בצבא'],[1e18,'קווינטיליון','הבלנדר הוא העולם'],
 ];
 
 /* ============ STATE ============ */
 const KEY='blender-squad-v1';
-const fresh = ()=>({name:'',bank:0,total:0,clicks:0,owned:{},ups:[],ach:[],per:[0,0,0,0,0,0],goldClicks:0,last:Date.now(),muted:false});
+const fresh = ()=>({name:'',bank:0,total:0,clicks:0,owned:{},ups:[],ach:[],per:[0,0,0,0,0,0],goldClicks:0,last:Date.now(),muted:false,tw:0,twAll:0,cos:{skins:['classic'],titles:['nitchan'],icons:['default']},skin:'classic',title:'nitchan',titleMix:false});
 let S = fresh();
 try{ S=Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY)||'null')||{}); }catch(e){}
 while(S.per.length<SQUAD.length) S.per.push(0);
+function fixCos(o){ const f=fresh().cos; o.cos=Object.assign({},f,o.cos||{}); ['skins','titles','icons'].forEach(k=>{ if(!Array.isArray(o.cos[k])) o.cos[k]=f[k].slice(); f[k].forEach(d=>{ if(!o.cos[k].includes(d)) o.cos[k].push(d); }); });
+  if(typeof o.tw!=='number') o.tw=0; if(typeof o.twAll!=='number') o.twAll=0; }
+fixCos(S);
 const save=()=>{S.last=Date.now(); try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} };
 
 let buffs = []; // {name, until, prod, click}
 const has = id=>S.ups.includes(id);
 function bldMult(id){ let m=1; UPGRADES.forEach(u=>{ if(u.type==='bld'&&u.b===id&&has(u.id)) m*=u.v; }); return m; }
-function baseCps(){ return BUILDINGS.reduce((a,b)=>a+(S.owned[b.id]||0)*b.cps*bldMult(b.id),0); }
+function achMult(){ let f=0; UPGRADES.forEach(u=>{ if(u.type==='ach'&&has(u.id)) f+=u.v; }); return 1+f*S.ach.length; }
+function baseCps(){ return BUILDINGS.reduce((a,b)=>a+(S.owned[b.id]||0)*b.cps*bldMult(b.id),0)*achMult(); }
 function prodMult(){ return buffs.reduce((m,b)=>m*(b.prod||1),1); }
 function cps(){ return baseCps()*prodMult(); }
 function cpc(){
@@ -424,7 +497,7 @@ const price = b => Math.ceil(b.base*Math.pow(1.15,S.owned[b.id]||0));
 /* ============ FORMAT ============ */
 function fmt(n){
   n=Math.floor(n);
-  const u=[[1e15,'קוודריליון'],[1e12,'טריליון'],[1e9,'מיליארד'],[1e6,'מיליון']];
+  const u=[[1e21,'סקסטיליון'],[1e18,'קווינטיליון'],[1e15,'קוודריליון'],[1e12,'טריליון'],[1e9,'מיליארד'],[1e6,'מיליון']];
   for(const [v,l] of u) if(n>=v) return (n/v).toFixed(n/v<100?2:1)+' '+l;
   return n.toLocaleString('en-US');
 }
@@ -537,6 +610,8 @@ function plus(x,y,txt){
 }
 function bigText(i){
   const g=document.getElementById('ground');
+  const w=document.getElementById('bigWord'); const txt=pickTitle(); w.textContent=txt;
+  const len=[...txt].length; w.style.fontSize=Math.min(innerWidth*0.26, innerHeight*0.38, innerWidth*1.5/Math.max(4,len))+'px';
   
   g.style.setProperty('--r',(Math.random()*12-6)+'deg');
   g.classList.remove('pop'); void g.offsetWidth; g.classList.add('pop');
@@ -652,6 +727,7 @@ function renderUpgrades(){
 
 /* ============ RENDER ============ */
 function render(){
+  renderMeta();
   document.getElementById('bank').textContent=fmt(S.bank);
   document.getElementById('cps').textContent=fmtD(cps());
   document.getElementById('cpc').textContent=fmtD(cpc());
@@ -676,9 +752,31 @@ function toast(t,s){
   document.getElementById('toasts').appendChild(d);
   setTimeout(()=>{d.style.transition='opacity .4s';d.style.opacity=0;setTimeout(()=>d.remove(),400)},4200);
 }
+const ACH2 = [
+  ['c100', s=>s.clicks>=100, 'מאה גרירות', 'האצבע מתחילה לכאוב'],
+  ['c1000', s=>s.clicks>=1000, 'אלף גרירות', 'אצבע מברזל'],
+  ['c10000', s=>s.clicks>=10000, 'עשרת אלפים גרירות', 'מישהו תעצור אותו'],
+  ['p10', ()=>cps()>=10, '10 לשנייה', 'הבלנדר עובד לבד'],
+  ['p1k', ()=>cps()>=1000, 'אלף לשנייה', 'פס ייצור'],
+  ['p1m', ()=>cps()>=1e6, 'מיליון לשנייה', 'תעשייה צבאית'],
+  ['p1b', ()=>cps()>=1e9, 'מיליארד לשנייה', 'מעצמת טחינה'],
+  ['g1', s=>s.goldClicks>=1, 'כומתה זהובה', 'תפסת את הראשונה'],
+  ['g10', s=>s.goldClicks>=10, 'אספן כומתות', '10 כומתות זהובות'],
+  ['t1', s=>(s.twAll||0)>=1, 'פינצטה ראשונה', 'תפסת אותה באוויר'],
+  ['t25', s=>(s.twAll||0)>=25, 'צייד פינצטות', '25 פינצטות נתפסו'],
+  ['t100', s=>(s.twAll||0)>=100, 'אלוף הפינצטות', '100 פינצטות נתפסו'],
+  ['sk2', s=>s.cos&&s.cos.skins.length>=2, 'סטייל', 'קנית סקין ראשון לבלנדר'],
+  ['ti2', s=>s.cos&&s.cos.titles.length>=2, 'יש לי מה להגיד', 'קנית כותרת חדשה'],
+  ['all6', s=>s.per.every(x=>x>=10), 'שוויון בנטל', 'כל אחד נטחן לפחות 10 פעמים'],
+];
+const BACH=[[1,'הראשון שלך'],[50,'צבא קטן'],[100,'מאה!']];
 function checkAch(){
   ACH.forEach(([n,t,s])=>{ if(S.total>=n && !S.ach.includes(n)){ S.ach.push(n); toast('🏆 '+t,s); dingSound(); } });
+  ACH2.forEach(([id,f,t,d])=>{ if(!S.ach.includes(id)){ let ok=false; try{ok=f(S);}catch(e){} if(ok){ S.ach.push(id); toast('🏆 '+t,d); dingSound(); } } });
+  BUILDINGS.forEach(b=>BACH.forEach(([n,lbl])=>{ const id='b_'+b.id+'_'+n;
+    if((S.owned[b.id]||0)>=n && !S.ach.includes(id)){ S.ach.push(id); toast('🏆 '+b.name+': '+lbl, `${n} כאלה ברשותך`); } }));
 }
+function achTotal(){ return ACH.length+ACH2.length+BUILDINGS.length*BACH.length; }
 
 /* ============ GOLDEN BERET ============ */
 const gold=document.getElementById('golden'); let goldNext=Date.now()+rand(40,90)*1000, goldHide=0;
@@ -710,7 +808,7 @@ function loop(t){
   const dt=Math.min(1,(t-lastT)/1000); lastT=t;
   const now=Date.now(); buffs=buffs.filter(b=>b.until>now);
   const g=cps()*dt; S.bank+=g; S.total+=g;
-  autoVisual(dt); goldTick(now);
+  autoVisual(dt); goldTick(now); twTick(now);
   renderAcc+=dt; if(renderAcc>.1){ renderAcc=0; render(); renderUpgrades(); checkAch(); }
   saveAcc+=dt; if(saveAcc>5){ saveAcc=0; save(); }
   requestAnimationFrame(loop);
@@ -727,6 +825,151 @@ resetBtn.onclick=()=>{
   resetArm=Date.now(); resetBtn.textContent='בטוח? לחצו שוב';
   setTimeout(()=>{ if(resetArm&&Date.now()-resetArm>=3000) resetBtn.textContent='♻️ איפוס'; },3100);
 };
+
+/* ============ RANKS ============ */
+const RANKS=[[0,'טוראי'],[1e3,'רב"ט'],[1e5,'סמל'],[1e7,'סמ"ר'],[1e9,'רס"ל'],[1e11,'רס"ר'],[1e13,'סגן'],[1e15,'סרן'],[1e17,'רס"ן'],[1e19,'סא"ל'],[1e21,'אל"מ'],[1e23,'תא"ל'],[1e25,'אלוף'],[1e27,'רמטכ"ל הבלנדרים']];
+function rankOf(t){ let k=0; RANKS.forEach((r,i)=>{ if(t>=r[0]) k=i; }); return k; }
+let lastRank=-1;
+function renderMeta(){
+  const k=rankOf(S.total), cur=RANKS[k], nxt=RANKS[k+1];
+  document.getElementById('rankName').textContent=cur[1];
+  const pct = nxt ? Math.max(0,Math.min(100, Math.log10(Math.max(1,S.total)/Math.max(1,cur[0]))/Math.log10(nxt[0]/Math.max(1,cur[0]))*100)) : 100;
+  document.getElementById('rankBar').style.width=(cur[0]===0 && nxt ? Math.min(100,S.total/nxt[0]*100) : pct)+'%';
+  if(lastRank>=0 && k>lastRank){ toast('🎖️ עלית בדרגה!', `מעכשיו אתה ${cur[1]}`); dingSound(); }
+  lastRank=k;
+  document.getElementById('twCount').textContent=fmt(S.tw||0);
+  document.getElementById('twBadge').textContent=fmt(S.tw||0);
+  document.getElementById('stats').textContent=`🏆 ${S.ach.length}/${achTotal()} הישגים · נטחנו בסך הכל ${fmt(S.total)} · ${fmt(S.clicks)} גרירות`;
+}
+
+/* ============ FLOATING TWEEZERS (currency) ============ */
+document.getElementById('twIco').innerHTML=TWEEZ;
+function twLure(){ let m=1; UPGRADES.forEach(u=>{ if(u.type==='twlure'&&has(u.id)) m*=u.v; }); return m; }
+let twNext=Date.now()+rand(12,25)*1000;
+function spawnTweezer(){
+  const gold=Math.random()<0.12;
+  const el=document.createElement('div'); el.className='floattw'+(gold?' gold':''); el.innerHTML=TWEEZ; el.title='תפוס אותה!';
+  document.body.appendChild(el);
+  const W=innerWidth, H=innerHeight, fromLeft=Math.random()<.5;
+  const y0=rand(H*.15,H*.7), y1=rand(H*.15,H*.75), dur=rand(7000,10000);
+  const x0=fromLeft?-80:W+20, x1=fromLeft?W+20:-80;
+  const frames=[]; for(let k=0;k<=10;k++){ const t=k/10; frames.push({transform:`translate(${x0+(x1-x0)*t}px,${y0+(y1-y0)*t+Math.sin(t*Math.PI*3)*50}px)`}); }
+  el.style.left='0'; el.style.top='0';
+  const anim=el.animate(frames,{duration:dur,easing:'linear'});
+  anim.onfinish=()=>el.remove();
+  el.addEventListener('pointerdown',e=>{
+    e.preventDefault(); e.stopPropagation(); initAudio();
+    const n=gold?5:1; S.tw=(S.tw||0)+n; S.twAll=(S.twAll||0)+n; save();
+    anim.cancel(); el.remove(); twSound(gold);
+    const p=document.createElement('div'); p.className='twplus'; p.textContent=`+${n} פינצט${n>1?'ות':'ה'}`;
+    p.style.left=(e.clientX-50)+'px'; p.style.top=(e.clientY-30)+'px'; document.body.appendChild(p);
+    p.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-90px)',opacity:0}],{duration:1100,easing:'ease-out'}).onfinish=()=>p.remove();
+    if(gold) toast('✨ פינצטה זהובה!','+5 פינצטות לחנות הבלנדרים');
+    render(); if(!document.getElementById('paneShop').hidden) renderShop();
+  });
+}
+function twTick(now){
+  if(document.hidden) return;
+  if(now>twNext){ spawnTweezer(); twNext=now+rand(25,55)*1000/twLure(); }
+}
+function twSound(gold){
+  if(!AC) return; const t=AC.currentTime;
+  (gold?[1320,1760,2350,2640]:[1568,2093]).forEach((fq,i)=>{ const o=AC.createOscillator(), g=AC.createGain(); o.type='sine'; o.frequency.value=fq;
+    g.gain.setValueAtTime(.0001,t+i*.06); g.gain.exponentialRampToValueAtTime(.3,t+i*.06+.01); g.gain.exponentialRampToValueAtTime(.0001,t+i*.06+.25);
+    o.connect(g); g.connect(master); o.start(t+i*.06); o.stop(t+i*.06+.3); });
+}
+
+/* ============ BLENDER SHOP (cosmetics) ============ */
+const SKINS=[
+  {id:'classic', name:'קלאסי',        price:0,  base:['#1b1b1b','#4a4a4a','#2a2a2a','#111'], lid:['#262626','#333'], rim:'#555', glass:'#f3fbff', juice:['#a7b44a','#6f7d2c','#4a3a1a'], glow:'#ffd27a', knob:'#ffc83d'},
+  {id:'camo',    name:'הסוואה',        price:12, base:['#2a3215','#6b7a3a','#4a3a22','#1f2610'], lid:['#4b5320','#5d6b2f'], rim:'#3d4a1f', glass:'#e3f0c0', juice:['#8a7a4a','#5d4a2a','#3a2c10'], glow:'#c9d98a', knob:'#a7b44a'},
+  {id:'pink',    name:'ורוד מסטיק',    price:15, base:['#5e1a3c','#ff8ac2','#d9488f','#3d0f27'], lid:['#c2185b','#e91e63'], rim:'#f06292', glass:'#ffe0f0', juice:['#ff9ad5','#e75480','#8a2c5a'], glow:'#ff9ad5', knob:'#fff'},
+  {id:'chrome',  name:'כרום',          price:20, base:['#4b535c','#f2f5f8','#9aa3ad','#3a4148'], lid:['#9aa3ad','#c9d1d9'], rim:'#dfe5ea', glass:'#ffffff', juice:['#cfd8dc','#90a4ae','#546e7a'], glow:'#e8f4ff', knob:'#ff5252'},
+  {id:'gold',    name:'זהב צה"לי',     price:25, base:['#5c3d00','#ffe08a','#c99700','#3d2800'], lid:['#b8860b','#ffd54f'], rim:'#ffca28', glass:'#fff2b0', juice:['#ffe082','#ffb300','#8a5a00'], glow:'#ffd54f', knob:'#fff8e1'},
+  {id:'neon',    name:'ניאון',         price:30, base:['#000','#00e5ff','#003b46','#000'], lid:['#00363d','#00bcd4'], rim:'#00e5ff', glass:'#7ffcff', juice:['#39ff14','#00c853','#00695c'], glow:'#00e5ff', knob:'#39ff14'},
+  {id:'lava',    name:'לבה',           price:40, base:['#1a0500','#ff5a00','#8b1a00','#120300'], lid:['#5a1200','#bf360c'], rim:'#ff6d00', glass:'#ffccbc', juice:['#ffb300','#ff3d00','#7a0000'], glow:'#ff7a00', knob:'#ffeb3b'},
+  {id:'diamond', name:'יהלום',         price:60, base:['#0d2238','#b9f2ff','#5fb3d9','#08182a'], lid:['#4fa3d9','#b3e5fc'], rim:'#e1f5fe', glass:'#d9fbff', juice:['#e0ffff','#9fe0ff','#4fa3d9'], glow:'#b9f2ff', knob:'#ffffff'},
+];
+const TITLES=[
+  {id:'nitchan', t:'נטחן!',      price:0},
+  {id:'shmor',   t:'תשמור עליה', price:8},
+  {id:'zimba',   t:'זימבבואה',   price:8},
+  {id:'kama',    t:'כמה עוד',    price:8},
+  {id:'ad',      t:'עד מתי',     price:8},
+];
+// character icon packs: images come later; the system is ready for them
+const ICONPACKS=[{id:'default', name:'המקוריים', price:0}];
+
+function ownsC(kind,id){ return S.cos[kind].includes(id); }
+function applySkin(){
+  const k=SKINS.find(x=>x.id===S.skin)||SKINS[0];
+  document.querySelectorAll('#base stop').forEach((st,i)=>st.setAttribute('stop-color',k.base[i]||k.base[0]));
+  document.querySelectorAll('#juice stop').forEach((st,i)=>st.setAttribute('stop-color',k.juice[i]||k.juice[0]));
+  document.querySelectorAll('#glow stop').forEach(st=>st.setAttribute('stop-color',k.glow));
+  document.getElementById('lid1').setAttribute('fill',k.lid[0]);
+  document.getElementById('lid2').setAttribute('fill',k.lid[1]);
+  document.getElementById('rim').setAttribute('fill',k.rim);
+  document.getElementById('jarGlass').setAttribute('stroke',k.glass);
+  document.getElementById('knob').setAttribute('fill',k.knob);
+}
+function pickTitle(){
+  const owned=TITLES.filter(t=>ownsC('titles',t.id));
+  if(S.titleMix && owned.length>1) return owned[Math.floor(Math.random()*owned.length)].t;
+  return (TITLES.find(t=>t.id===S.title)||TITLES[0]).t;
+}
+function skinSwatch(k){
+  return `<svg class="sw" viewBox="0 0 46 60"><path d="M7 4 L39 4 L33 36 L13 36 Z" fill="${k.juice[1]}" fill-opacity=".55" stroke="${k.glass}" stroke-width="2"/>
+  <rect x="5" y="1" width="36" height="5" rx="2" fill="${k.lid[0]}"/><path d="M12 36 L34 36 L38 57 L8 57 Z" fill="${k.base[1]}" stroke="${k.base[3]}" stroke-width="1.5"/>
+  <circle cx="23" cy="47" r="5" fill="${k.base[0]}" stroke="${k.knob}" stroke-width="1.5"/></svg>`;
+}
+const priceTag = n => `<span class="pr">${TWEEZ}${n}</span>`;
+function shopItem(kind,it,inner,isEq){
+  const own=ownsC(kind,it.id);
+  const d=document.createElement('div'); d.className='item'+(isEq?' eq':'')+(!own&&(S.tw||0)<it.price?' cant':'');
+  d.innerHTML = inner + (own ? `<span class="st">${isEq?'✔ בשימוש':'לחץ להפעלה'}</span>` : priceTag(it.price));
+  d.addEventListener('click',()=>{
+    if(!own){
+      if((S.tw||0)<it.price){ toast('אין מספיק פינצטות',`צריך ${it.price}, יש לך ${S.tw||0}. תפוס פינצטות שמרחפות במסך!`); return; }
+      S.tw-=it.price; S.cos[kind].push(it.id); initAudio(); dingSound(); toast('🛍️ נקנה!', it.name||it.t);
+    }
+    if(kind==='skins'){ S.skin=it.id; applySkin(); }
+    if(kind==='titles'){ S.title=it.id; S.titleMix=false; }
+    save(); renderShop(); render();
+  });
+  return d;
+}
+function renderShop(){
+  const root=document.getElementById('bshop'); root.textContent='';
+  const head=document.createElement('div'); head.className='soon'; head.style.borderStyle='solid';
+  head.innerHTML=`יש לך <b style="color:#bff4ff">${fmt(S.tw||0)}</b> פינצטות. פינצטות מרחפות במסך מדי פעם, תפסו אותן כדי לקנות כאן.`;
+  root.appendChild(head);
+  // skins
+  let h=document.createElement('h4'); h.innerHTML='🎨 סקינים לבלנדר <small>משנה את הצבע של הבלנדר</small>'; root.appendChild(h);
+  let g=document.createElement('div'); g.className='grid'; root.appendChild(g);
+  SKINS.forEach(k=>g.appendChild(shopItem('skins',k,`${skinSwatch(k)}<span class="nm">${k.name}</span>`, S.skin===k.id)));
+  // titles
+  h=document.createElement('h4'); h.innerHTML='💬 כותרות <small>מה שקופץ על המסך כשטוחנים</small>'; root.appendChild(h);
+  g=document.createElement('div'); g.className='grid'; root.appendChild(g);
+  TITLES.forEach(t=>{ const d=shopItem('titles',t,'<span class="tt"></span>', !S.titleMix && S.title===t.id); d.querySelector('.tt').textContent=t.t; g.appendChild(d); });
+  if(TITLES.filter(t=>ownsC('titles',t.id)).length>1){
+    const row=document.createElement('label'); row.className='togglerow';
+    row.innerHTML=`<input type="checkbox" id="mixT" ${S.titleMix?'checked':''}> לערבב בין כל הכותרות שקניתי`;
+    row.querySelector('input').addEventListener('change',e=>{ S.titleMix=e.target.checked; save(); renderShop(); });
+    root.appendChild(row);
+  }
+  // icons
+  h=document.createElement('h4'); h.innerHTML='🖼️ אייקונים לדמויות <small>החלפת התמונות של החבר\'ה</small>'; root.appendChild(h);
+  const soon=document.createElement('div'); soon.className='soon'; soon.textContent='בקרוב! אייקונים חדשים לדמויות יגיעו בעדכון הבא.'; root.appendChild(soon);
+}
+function showTab(shop){
+  document.getElementById('paneGrind').hidden=shop; document.getElementById('paneShop').hidden=!shop;
+  document.getElementById('tabGrind').classList.toggle('on',!shop); document.getElementById('tabShop').classList.toggle('on',shop);
+  if(shop) renderShop();
+}
+document.getElementById('tabGrind').onclick=()=>showTab(false);
+document.getElementById('tabShop').onclick=()=>showTab(true);
+document.getElementById('twc').onclick=()=>showTab(true);
+applySkin();
 
 setMute(S.muted); layout(); render(); renderUpgrades(); requestAnimationFrame(loop);
 /* ============ NAME GATE ============ */
@@ -819,6 +1062,13 @@ function importSave(o){
   const n=Object.assign(fresh(), o, {pid:keep.pid, psec:keep.psec});
   if(!n.name && keep.name) n.name=keep.name;
   while(n.per.length<SQUAD.length) n.per.push(0);
+  fixCos(n);
+  // never lose anything earned here: keep the larger currency and every owned item
+  n.tw=Math.max(n.tw||0,S.tw||0); n.twAll=Math.max(n.twAll||0,S.twAll||0);
+  ['skins','titles','icons'].forEach(k=>S.cos[k].forEach(id=>{ if(!n.cos[k].includes(id)) n.cos[k].push(id); }));
+  n.skin=S.skin; n.title=S.title; n.titleMix=S.titleMix;
+  S.ach.forEach(a=>{ if(!n.ach.includes(a)) n.ach.push(a); });
+  S.ups.forEach(u=>{ if(!n.ups.includes(u)) n.ups.push(u); });
   S=n; upSig=''; save(); render(); renderUpgrades(); renderLB(); pushScore(true);
   toast('📦 ההתקדמות הועברה!',`${fmt(S.total)} טחינות עברו איתך`);
   return true;
